@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import type { Job } from "@/lib/api/jobs"
+import { deleteJob } from "@/lib/actions/jobs"
+import { toast } from "@/components/ui/toast"
 
 export default function Deletejobs({
   job,
@@ -26,9 +28,15 @@ export default function Deletejobs({
 }) {
   const [open, setOpen] = useState(false)
 
-  const handleDelete = () => {
+  const handleDelete = async() => {
+    const res=await deleteJob(job._id)
+    // console.log("deleting",job._id,res)
     onDelete(job.id)
     setOpen(false)
+    toast.add({
+  title: "Event created",
+  description: "Sunday, December 3 at 9:00 AM",
+})
   }
 
   return (

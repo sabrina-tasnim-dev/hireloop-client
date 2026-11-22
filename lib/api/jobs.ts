@@ -1,19 +1,8 @@
-import type { JobForm } from "@/app/dashboard/recruiter/jobs/new/page"
+import type { ApiJob, Job } from "@/lib/types"
+
+export type { ApiJob, Job, JobForm } from "@/lib/types"
 
 const BASE_URL=process.env.NEXT_PUBLIC_API_BASE_URL||"http://localhost:5000"
-
-export type Job = JobForm & {
-  id: string
-  status: "Active" | "Expired" | "Paused"
-  applicants: number
-}
-
-export type ApiJob = Partial<JobForm> & {
-  _id?: string
-  id?: string
-  status?: Job["status"]
-  applicants?: number
-}
 
 const resolveStatus = (job: ApiJob): Job["status"] => {
   if (job.status) return job.status
@@ -30,12 +19,24 @@ const normalizeJob = (job: ApiJob): Job =>
     applicants: job.applicants ?? 0,
   }) as Job
 
-export const getJobs=async():Promise<Job[]>=>{
-    const res=await fetch(`${BASE_URL}/jobs`,{cache:"no-store"});
+export const getJobs=async(query=""):Promise<Job[]>=>{
+    const res=await fetch(`${BASE_URL}/jobs?${query}`,{cache:"no-store"});
 
     if (!res.ok){
         throw new Error("Failed to fetch jobs")
     }
     const data:ApiJob[]=await res.json();
     return data.map(normalizeJob);
+}
+
+export const getJob = async (id: string): Promise<Job | null> => {
+    const res = await fetch(`${BASE_URL}/jobs/${id}`, { cache: "no-store" })
+
+    if (res.status === 404) return null
+    if (!res.ok) throw new Error("Failed to fetch job")
+
+    const data: ApiJob = await res.json()
+    console.log("api response",data);
+    console.log("normalized data",data.map(normalizeJob))
+    return normalizeJob(data)
 }

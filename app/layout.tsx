@@ -1,5 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google"
-
+import { Toaster } from "@/components/ui/toast"
 import "./globals.css"
 import { Navbar } from "@/components/navbar"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -32,6 +32,7 @@ export default function RootLayout({
         <ThemeProvider>
           <Navbar />
           {children}
+             <Toaster />
         </ThemeProvider>
       </body>
     </html>

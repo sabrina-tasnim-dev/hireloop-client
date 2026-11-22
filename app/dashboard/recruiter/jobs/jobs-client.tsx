@@ -1,9 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Briefcase, MapPin, Users } from "lucide-react"
+import Link from "next/link"
+import { Briefcase, EyeIcon, MapPin, PencilIcon, Users } from "lucide-react"
 
+import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Table,
@@ -14,50 +17,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
-import type { JobForm } from "@/app/dashboard/recruiter/jobs/new/page"
 import type { Job } from "@/lib/api/jobs"
+import {
+  formatDate,
+  formatCompensation,
+  locationLine,
+} from "@/lib/job-format"
 import Deletejobs from "../../Deletejobs"
-
-const frequencyLabels: Record<string, string> = {
-  "per/hour": "/ hr",
-  "per/day": "/ day",
-  "per/month": "/ mo",
-  "per/year": "/ yr",
-}
-
-function formatDate(iso: string) {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
-}
-
-function formatCompensation(job: JobForm) {
-  const suffix =
-    frequencyLabels[job.frequency] ?? `/ ${job.frequency.replace("per/", "")}`
-  return `€${job.minSalary}k – €${job.maxSalary}k ${suffix}`
-}
-
-function locationLine(job: JobForm) {
-  return job.remote ? `Remote – ${job.location}` : job.location
-}
-
-function StatusBadge({ status }: { status: Job["status"] }) {
-  if (status === "Active") {
-    return (
-      <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-        Active
-      </Badge>
-    )
-  }
-  if (status === "Expired") {
-    return <Badge variant="destructive">Expired</Badge>
-  }
-  return <Badge variant="secondary">Paused</Badge>
-}
 
 function JobTitleCell({ job }: { job: Job }) {
   return (
@@ -106,6 +72,40 @@ function DeadlineCell({ job }: { job: Job }) {
       <span className="text-xs text-muted-foreground">
         {job.status === "Expired" ? "Expired" : "Open"}
       </span>
+    </div>
+  )
+}
+
+function JobActions({
+  job,
+  onDelete,
+}: {
+  job: Job
+  onDelete: (id: string) => void
+}) {
+  return (
+    <div className="flex items-center justify-end gap-1">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`View ${job.title}`}
+        title="View job"
+        nativeButton={false}
+        render={<Link href={`/jobs/${job.id}`} />}
+      >
+        <EyeIcon />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Edit ${job.title}`}
+        title="Edit job"
+        nativeButton={false}
+        render={<Link href={`/jobs/${job.id}/edit`} />}
+      >
+        <PencilIcon />
+      </Button>
+      <Deletejobs job={job} onDelete={onDelete} />
     </div>
   )
 }
@@ -182,9 +182,7 @@ export function ManageJobsClient({ jobs: initialJobs }: { jobs: Job[] }) {
                         <DeadlineCell job={job} />
                       </TableCell>
                       <TableCell className="py-3 pr-4">
-                        <div className="flex justify-end">
-                          <Deletejobs job={job} onDelete={handleDelete} />
-                        </div>
+                        <JobActions job={job} onDelete={handleDelete} />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -240,7 +238,7 @@ export function ManageJobsClient({ jobs: initialJobs }: { jobs: Job[] }) {
                     <span className="text-xs text-muted-foreground">
                       {job.id}
                     </span>
-                    <Deletejobs job={job} onDelete={handleDelete} />
+                    <JobActions job={job} onDelete={handleDelete} />
                   </div>
                 </li>
               ))}
