@@ -7,10 +7,10 @@ import { MobileNav } from "@/components/mobile-nav"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { authItems, navItems } from "@/lib/navigation"
-import { useSession } from "@/lib/auth-client"
+import { useSession, signOut } from "@/lib/auth-client"
 
 export function Navbar() {
-  const { data: session } = useSession()
+  const { data: session, isPending } = useSession()
   const role = session?.user
     ? ((session.user as { role?: string }).role ?? "seeker")
     : undefined
@@ -49,23 +49,43 @@ export function Navbar() {
             ))}
           </nav>
 
-          <Separator orientation="vertical" className="hidden h-5 md:block" />
+          {!isPending && (
+            <>
+              <Separator orientation="vertical" className="hidden h-5 md:block" />
 
-          <div className="hidden items-center gap-4 md:flex">
-            <Link
-              href={authItems.signIn}
-              className="text-sm font-medium text-brand transition-colors hover:text-brand/80"
-            >
-              Sign In
-            </Link>
-            <Button
-              variant="brand"
-              nativeButton={false}
-              render={<Link href={authItems.signUp} />}
-            >
-              Get Started
-            </Button>
-          </div>
+              {session?.user ? (
+                <div className="hidden items-center gap-3 md:flex">
+                  <span className="max-w-40 truncate text-sm text-foreground/70">
+                    Hi, {session.user.name}
+                  </span>
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      await signOut()
+                    }}
+                  >
+                    Sign Out
+                  </Button>
+                </div>
+              ) : (
+                <div className="hidden items-center gap-4 md:flex">
+                  <Link
+                    href={authItems.signIn}
+                    className="text-sm font-medium text-brand transition-colors hover:text-brand/80"
+                  >
+                    Sign In
+                  </Link>
+                  <Button
+                    variant="brand"
+                    nativeButton={false}
+                    render={<Link href={authItems.signUp} />}
+                  >
+                    Get Started
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
 
           <MobileNav />
         </div>

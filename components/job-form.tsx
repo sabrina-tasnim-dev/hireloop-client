@@ -7,16 +7,11 @@ import {
   DollarSign,
   Globe,
   MapPin,
-  type LucideIcon,
 } from "lucide-react"
 
+import { IconInput } from "@/components/icon-input"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -28,24 +23,11 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { jobCategories, jobFrequencies, jobTypes } from "@/lib/job-options"
 import type { JobForm as JobFormValues } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export type JobForm = JobFormValues
-
-const categories = [
-  "Engineering & Tech",
-  "Design",
-  "Marketing",
-  "Sales",
-  "Customer Support",
-  "Finance",
-  "Operations",
-]
-
-const jobTypes = ["Full-time", "Part-time", "Contract", "Internship"]
-
-const frequencies = ["per/hour", "per/day", "per/month", "per/year"]
 
 export const initialForm: JobForm = {
   title: "",
@@ -62,13 +44,7 @@ export const initialForm: JobForm = {
   qualifications: "",
 }
 
-function SectionHeading({
-  step,
-  title,
-}: {
-  step: number
-  title: string
-}) {
+function SectionHeading({ step, title }: { step: number; title: string }) {
   return (
     <div className="flex items-center gap-2.5">
       <span className="flex size-6 items-center justify-center rounded-full border border-border text-xs font-medium text-muted-foreground">
@@ -114,31 +90,6 @@ export function FormSection({
       </CardHeader>
       <CardContent className="flex flex-col gap-5">{children}</CardContent>
     </Card>
-  )
-}
-
-export function IconInput({
-  icon: Icon,
-  placement = "left",
-  className,
-  ...props
-}: {
-  icon: LucideIcon
-  placement?: "left" | "right"
-} & React.ComponentProps<typeof Input>) {
-  return (
-    <div className="relative">
-      <Icon
-        className={cn(
-          "pointer-events-none absolute top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
-          placement === "left" ? "left-2.5" : "right-2.5"
-        )}
-      />
-      <Input
-        className={cn(placement === "left" ? "pl-8" : "pr-8", className)}
-        {...props}
-      />
-    </div>
   )
 }
 
@@ -210,14 +161,14 @@ export function JobForm({
               Job Category
             </FieldLabel>
             <Select
-              value={form.category || ''}
+              value={form.category || ""}
               onValueChange={(value) => update("category", value ?? "")}
             >
               <SelectTrigger id="category" className="w-full">
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
               <SelectContent>
-                {categories.map((category) => (
+                {jobCategories.map((category) => (
                   <SelectItem key={category} value={category}>
                     {category}
                   </SelectItem>
@@ -336,7 +287,7 @@ export function JobForm({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {frequencies.map((frequency) => (
+                {jobFrequencies.map((frequency) => (
                   <SelectItem key={frequency} value={frequency}>
                     {frequency}
                   </SelectItem>
@@ -370,7 +321,9 @@ export function JobForm({
             id="qualifications"
             required
             rows={5}
-            placeholder={"• 3+ years of experience…\n• Strong communication skills…"}
+            placeholder={
+              "• 3+ years of experience…\n• Strong communication skills…"
+            }
             value={form.qualifications}
             onChange={(e) => update("qualifications", e.target.value)}
           />

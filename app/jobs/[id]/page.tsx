@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { getJob } from "@/lib/api/jobs"
+import { getJob} from "@/lib/api/jobs"
 import { JobDetails } from "./job-details"
 
 type Props = { params: Promise<{ id: string }> }

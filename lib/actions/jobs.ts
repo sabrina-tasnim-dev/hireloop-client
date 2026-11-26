@@ -1,4 +1,4 @@
-import type { JobForm } from "@/lib/types";
+import type { JobForm, NewApplication } from "@/lib/types";
 
 const BASE_URL=process.env.NEXT_PUBLIC_API_BASE_URL||"http://localhost:5000"
 
@@ -19,3 +19,15 @@ export const deleteJob=async(jobId:string)=>{
     });
     return res.json();
 }
+
+export async function applyToAJob(data:NewApplication){
+    const response=await fetch(`${BASE_URL}/applications`,{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json",
+        },
+        body:JSON.stringify(data),
+    })
+    return response.json()
+}
+    

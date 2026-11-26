@@ -16,14 +16,11 @@ import {
 } from "@/components/ui/sheet"
 import { authItems, navItems } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
-import { useSession } from "@/lib/auth-client"
+import { useSession, signOut } from "@/lib/auth-client"
 
 export function MobileNav() {
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession()
 
-  // const handleSignOut=async()=>{
-  //   await signOut()
-  // }
   return (
     <Sheet>
       <SheetTrigger
@@ -66,18 +63,20 @@ export function MobileNav() {
         </nav>
         <Separator />
         <SheetFooter>
-          {session?.user ? (
+          {isPending ? null : session?.user ? (
             <>
-            <span className="text-white">Welcome,{session.user.name}</span>
-            <SheetClose
+              <span className="text-sm text-foreground/70">
+                Welcome, {session.user.name}
+              </span>
+              <SheetClose
                 nativeButton={false}
                 render={
-                  <Link
-                    href={authItems.signOut}
-                    className={cn(
-                      buttonVariants({ variant: "outline" }),
-                      "w-full"
-                    )}
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={async () => {
+                      await signOut()
+                    }}
                   />
                 }
               >

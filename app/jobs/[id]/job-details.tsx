@@ -31,6 +31,10 @@ import {
   locationLine,
   toBullets,
 } from "@/lib/job-format"
+import { useSession } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
+import { applyToAJob } from "@/lib/actions/jobs"
+import type { NewApplication } from "@/lib/types"
 
 const benefitIcons: LucideIcon[] = [HeartPulse, Wallet, Laptop, TreePalm]
 
@@ -93,6 +97,42 @@ function OverviewRow({ label, value }: { label: string; value: string }) {
 export function JobDetails({ job }: { job: Job }) {
   const [saved, setSaved] = useState(false)
 
+  const {data:session}=useSession()
+  console.log(session)
+const router=useRouter()
+const user=session?.user;
+
+const handleApplyNow= async()=>{
+  if(!user){
+    router.push(`/sign-in?redirectTo=/jobs/${job._id}`)
+    return
+  }
+  else if(user.role ==='seeker'){
+    const application: NewApplication={
+      jobId:job._id,
+      userId:user.id,
+      email:user.email,
+      jobTitle:job.title,
+      companyName:job.company,
+      jobType:job.jobType,
+      workMode:job.remote ? "Remote" : "On-site",
+      location:job.location,
+      status:"Applied",
+      appliedAt:new Date().toISOString(),
+      archived:false,
+    }
+    const result=await applyToAJob(application);
+   if(result.insertedId){
+    console.log("Application submitted")
+    router.push('/dashboard/seeker/applications')
+   }
+  }
+  else{
+    console.log("user is not a seeker")
+  }
+ 
+}
+
   const responsibilities = toBullets(job.responsibilities)
   const requirements = toBullets(job.qualifications)
   const skills = job.skills ?? []
@@ -154,12 +194,7 @@ export function JobDetails({ job }: { job: Job }) {
             >
               {saved ? <BookmarkCheck /> : <Bookmark />}
             </Button>
-            <Button
-              nativeButton={false}
-              render={<Link href="/sign-in" />}
-            >
-              Apply Now
-            </Button>
+            <Button onClick={handleApplyNow}>Apply Now</Button>
           </div>
         </CardContent>
       </Card>

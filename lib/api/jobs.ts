@@ -1,4 +1,4 @@
-import type { ApiJob, Job } from "@/lib/types"
+import type { ApiJob, Job, JobForm } from "@/lib/types"
 
 export type { ApiJob, Job, JobForm } from "@/lib/types"
 
@@ -29,6 +29,11 @@ export const getJobs=async(query=""):Promise<Job[]>=>{
     return data.map(normalizeJob);
 }
 
+// export const getJobById=async(jobId:string):Promise<JobForm>=>{
+// const res=await fetch(`${BASE_URL}/jobs/${jobId}`)
+// return res.json()
+// }
+
 export const getJob = async (id: string): Promise<Job | null> => {
     const res = await fetch(`${BASE_URL}/jobs/${id}`, { cache: "no-store" })
 
@@ -37,6 +42,6 @@ export const getJob = async (id: string): Promise<Job | null> => {
 
     const data: ApiJob = await res.json()
     console.log("api response",data);
-    console.log("normalized data",data.map(normalizeJob))
+    console.log("normalized data",normalizeJob(data))
     return normalizeJob(data)
 }
