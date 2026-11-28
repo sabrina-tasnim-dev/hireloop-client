@@ -25,3 +25,15 @@ export const getApplications = async (query = ""): Promise<Application[]> => {
   const data: ApiApplication[] = await res.json()
   return data.map(normalizeApplication)
 }
+
+export const getApplicationsCount = async (query = ""): Promise<{ count: number }> => {
+  const res = await fetch(`${BASE_URL}/applications/count?${query}`, {
+    cache: "no-store",
+  })
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch applications count: ${res.status}`)
+  }
+
+  return res.json()
+}

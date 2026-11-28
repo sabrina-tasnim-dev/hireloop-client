@@ -35,6 +35,10 @@ import { useSession } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
 import { applyToAJob } from "@/lib/actions/jobs"
 import type { NewApplication } from "@/lib/types"
+import { getApplicationsCount } from "@/lib/api/applications"
+import { title } from "process"
+import { toast } from "@/components/ui/toast"
+import { getUserPremiumId } from "@/lib/api/users"
 
 const benefitIcons: LucideIcon[] = [HeartPulse, Wallet, Laptop, TreePalm]
 
@@ -108,7 +112,21 @@ const handleApplyNow= async()=>{
     return
   }
   else if(user.role ==='seeker'){
-    const application: NewApplication={
+
+    // is premium
+    const premiumResult=await getUserPremiumId(user.id)
+console.log("premium result",premiumResult)
+    // number of jobs applied by this user
+    const countResult=await getApplicationsCount(`userId=${user.id}`)
+    
+    if( !premiumResult.isPremium && countResult.count >=2){
+      // redirect to payment page
+router.push('/payment')
+return
+    }
+
+    else{
+  const application: NewApplication={
       jobId:job._id,
       userId:user.id,
       email:user.email,
@@ -124,8 +142,14 @@ const handleApplyNow= async()=>{
     const result=await applyToAJob(application);
    if(result.insertedId){
     console.log("Application submitted")
-    router.push('/dashboard/seeker/applications')
+    toast.add({
+      title:"Application submitted",
+      description:"your application hae been submited successfully"
+    })
+     router.push('/dashboard/seeker/applications')
    }
+    }
+  
   }
   else{
     console.log("user is not a seeker")
