@@ -18,11 +18,7 @@ import {
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import type { Job } from "@/lib/api/jobs"
-import {
-  formatDate,
-  formatCompensation,
-  locationLine,
-} from "@/lib/job-format"
+import { formatDate, formatCompensation, locationLine } from "@/lib/job-format"
 import Deletejobs from "../../Deletejobs"
 
 function JobTitleCell({ job }: { job: Job }) {
@@ -56,12 +52,15 @@ function CompanyCell({ job }: { job: Job }) {
   )
 }
 
-function ApplicantsCell({ count }: { count: number }) {
+function ApplicantsCell({ jobId, count }: { jobId: string; count: number }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+    <Link
+      href={`/dashboard/recruiter/jobs/${jobId}/applications`}
+      className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+    >
       <Users className="size-4" />
       {count} Candidates
-    </span>
+    </Link>
   )
 }
 
@@ -173,7 +172,7 @@ export function ManageJobsClient({ jobs: initialJobs }: { jobs: Job[] }) {
                         {formatCompensation(job)}
                       </TableCell>
                       <TableCell className="hidden py-3 lg:table-cell">
-                        <ApplicantsCell count={job.applicants} />
+                        <ApplicantsCell jobId={job.id} count={job.applicants} />
                       </TableCell>
                       <TableCell className="py-3">
                         <StatusBadge status={job.status} />
@@ -219,7 +218,7 @@ export function ManageJobsClient({ jobs: initialJobs }: { jobs: Job[] }) {
                         Applicants
                       </p>
                       <p className="mt-1">
-                        <ApplicantsCell count={job.applicants} />
+                        <ApplicantsCell jobId={job.id} count={job.applicants} />
                       </p>
                     </div>
                     <div>

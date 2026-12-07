@@ -1,4 +1,5 @@
 import type { ApiApplication, Application } from "@/lib/types"
+import { protectedMutation } from "./core/server"
 
 export type { ApiApplication, Application } from "@/lib/types"
 
@@ -14,9 +15,8 @@ const normalizeApplication = (application: ApiApplication): Application =>
   }) as Application
 
 export const getApplications = async (query = ""): Promise<Application[]> => {
-  const res = await fetch(`${BASE_URL}/applications?${query}`, {
-    cache: "no-store",
-  })
+  const res = await protectedMutation(`${BASE_URL}/applications?${query}`,"GET")
+
 
   if (!res.ok) {
     throw new Error(`Failed to fetch applications: ${res.status}`)
@@ -24,16 +24,4 @@ export const getApplications = async (query = ""): Promise<Application[]> => {
 
   const data: ApiApplication[] = await res.json()
   return data.map(normalizeApplication)
-}
-
-export const getApplicationsCount = async (query = ""): Promise<{ count: number }> => {
-  const res = await fetch(`${BASE_URL}/applications/count?${query}`, {
-    cache: "no-store",
-  })
-
-  if (!res.ok) {
-    throw new Error(`Failed to fetch applications count: ${res.status}`)
-  }
-
-  return res.json()
 }

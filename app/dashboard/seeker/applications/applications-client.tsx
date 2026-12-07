@@ -2,14 +2,11 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import {
-  Briefcase,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-} from "lucide-react"
+import { Briefcase, Download } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
+import { ApplicationStatusBadge } from "@/components/application-status-badge"
+import { Pagination } from "@/components/pagination"
+import { StatCard } from "@/components/stat-card"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -22,69 +19,13 @@ import {
 } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
 import { Breadcrumbs, PageHeader } from "@/components/page-header"
-import type { Application, ApplicationStatus } from "@/lib/types"
+import type { Application } from "@/lib/types"
 import { formatRelativeTime } from "@/lib/job-format"
 import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 5
 
 type Tab = "Active" | "Archived"
-
-function ApplicationStatusBadge({ status }: { status: ApplicationStatus }) {
-  if (status === "Applied") {
-    return <Badge variant="secondary">Applied</Badge>
-  }
-  if (status === "Review") {
-    return (
-      <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400">
-        Review
-      </Badge>
-    )
-  }
-  if (status === "Shortlisted") {
-    return (
-      <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400">
-        Shortlisted
-      </Badge>
-    )
-  }
-  if (status === "Interview") {
-    return (
-      <Badge className="bg-violet-500/15 text-violet-600 dark:text-violet-400">
-        Interview
-      </Badge>
-    )
-  }
-  if (status === "Offered") {
-    return (
-      <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-        Offered
-      </Badge>
-    )
-  }
-  return <Badge variant="destructive">Rejected</Badge>
-}
-
-function StatCard({
-  label,
-  value,
-  className,
-}: {
-  label: string
-  value: string
-  className?: string
-}) {
-  return (
-    <Card size="sm">
-      <CardContent>
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className={cn("mt-2 text-3xl font-semibold tracking-tight", className)}>
-          {value}
-        </p>
-      </CardContent>
-    </Card>
-  )
-}
 
 function JobTitleCell({ application }: { application: Application }) {
   return (
@@ -117,52 +58,6 @@ function DetailsLink({ jobId }: { jobId: string }) {
   )
 }
 
-function Pagination({
-  page,
-  pageCount,
-  onPageChange,
-}: {
-  page: number
-  pageCount: number
-  onPageChange: (page: number) => void
-}) {
-  if (pageCount <= 1) return null
-  return (
-    <div className="flex items-center gap-1">
-      <Button
-        variant="outline"
-        size="icon-sm"
-        aria-label="Previous page"
-        disabled={page === 1}
-        onClick={() => onPageChange(page - 1)}
-      >
-        <ChevronLeft />
-      </Button>
-      {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
-        <Button
-          key={p}
-          variant={p === page ? "secondary" : "ghost"}
-          size="icon-sm"
-          aria-label={`Page ${p}`}
-          aria-current={p === page ? "page" : undefined}
-          onClick={() => onPageChange(p)}
-        >
-          {p}
-        </Button>
-      ))}
-      <Button
-        variant="outline"
-        size="icon-sm"
-        aria-label="Next page"
-        disabled={page === pageCount}
-        onClick={() => onPageChange(page + 1)}
-      >
-        <ChevronRight />
-      </Button>
-    </div>
-  )
-}
-
 export function ApplicationsClient({
   applications: initialApplications,
 }: {
@@ -185,15 +80,14 @@ export function ApplicationsClient({
     const shortlisted = active.filter(
       (app) => app.status === "Shortlisted"
     ).length
-    const interviews = active.filter(
-      (app) => app.status === "Interview"
-    ).length
+    const interviews = active.filter((app) => app.status === "Interview").length
     const offered = active.filter((app) => app.status === "Offered").length
     return {
       total: String(total),
       shortlisted: String(shortlisted),
       interviews: String(interviews),
-      successRate: total === 0 ? "0%" : `${Math.round((offered / total) * 100)}%`,
+      successRate:
+        total === 0 ? "0%" : `${Math.round((offered / total) * 100)}%`,
     }
   }, [initialApplications])
 
@@ -203,7 +97,8 @@ export function ApplicationsClient({
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE
   )
-  const rangeStart = filtered.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
+  const rangeStart =
+    filtered.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(currentPage * PAGE_SIZE, filtered.length)
 
   const handleTabChange = (next: Tab) => {
@@ -323,9 +218,7 @@ export function ApplicationsClient({
                           {formatRelativeTime(application.appliedAt)}
                         </TableCell>
                         <TableCell className="py-3">
-                          <ApplicationStatusBadge
-                            status={application.status}
-                          />
+                          <ApplicationStatusBadge status={application.status} />
                         </TableCell>
                         <TableCell className="py-3 pr-4 text-right">
                           <DetailsLink jobId={application.jobId} />

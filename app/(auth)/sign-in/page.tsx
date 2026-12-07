@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { SignInForm } from "@/components/auth/sign-in-form"
 import { authClient } from "@/lib/auth-client"
 
@@ -14,5 +16,9 @@ async function handleSignIn(data: Record<string, string>) {
 }
 
 export default function SignInPage() {
-  return <SignInForm onSubmit={handleSignIn} />
+  return (
+    <Suspense>
+      <SignInForm onSubmit={handleSignIn} />
+    </Suspense>
+  )
 }

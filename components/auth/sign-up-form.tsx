@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
-import { Briefcase, Building2, Loader2, ShieldCheck } from "lucide-react"
+import { useId, useState, type ChangeEvent, type FormEvent } from "react"
+import { Briefcase, Building2, Loader2 } from "lucide-react"
 
 import { AuthCard } from "@/components/auth/auth-card"
 import { Field, PasswordField } from "@/components/auth/form-fields"
@@ -20,12 +20,6 @@ const roles = [
     hint: "Hire top talent",
     icon: Building2,
   },
-  {
-    value: "admin",
-    label: "Admin",
-    hint: "Manage the platform",
-    icon: ShieldCheck,
-  },
 ] as const
 
 type SignUpFormProps = {
@@ -35,6 +29,42 @@ type SignUpFormProps = {
 export function SignUpForm({ onSubmit }: SignUpFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imageURL, setImageURL] = useState<string>("")
+  const imageFieldId = useId()
+
+  const handleImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null
+    setImageFile(file)
+    setImageURL("")
+
+    if (!file) return
+
+    const formData = new FormData()
+    formData.append("image", file)
+
+    try {
+      const imgbbAPI = `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`
+
+      const res = await fetch(imgbbAPI, {
+        method: "POST",
+        body: formData,
+      })
+
+      const data = await res.json()
+
+      if (data.success) {
+        setImageURL(data.data.url)
+      } else {
+        setImageFile(null)
+        setError("Image upload failed. Please try again.")
+      }
+    } catch {
+      setImageFile(null)
+      setError("Image upload failed. Please try again.")
+    }
+  }
+
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -43,8 +73,13 @@ export function SignUpForm({ onSubmit }: SignUpFormProps) {
     const formData = new FormData(event.currentTarget)
     const data: Record<string, string> = {}
     formData.forEach((value, key) => {
+      if (value instanceof File) return
       data[key] = String(value)
     })
+
+    if (imageURL) {
+      data.image = imageURL
+    }
 
     if (data.password !== data.confirmPassword) {
       setError("Passwords do not match. Please re-enter them.")
@@ -97,7 +132,7 @@ export function SignUpForm({ onSubmit }: SignUpFormProps) {
           <legend className="text-sm font-medium text-foreground">
             Account Type
           </legend>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {roles.map(({ value, label, hint, icon: Icon }) => (
               <label key={value} className="group cursor-pointer">
                 <input
@@ -119,6 +154,28 @@ export function SignUpForm({ onSubmit }: SignUpFormProps) {
             ))}
           </div>
         </fieldset>
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={imageFieldId}
+            className="text-sm font-medium text-foreground"
+          >
+            Profile Image
+          </label>
+          <input
+            id={imageFieldId}
+            name="image"
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="h-11 w-full cursor-pointer rounded-xl border border-border/60 bg-background/60 px-3.5 text-sm text-foreground outline-none file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-brand focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          />
+          {imageFile && (
+            <p className="truncate text-xs text-muted-foreground">
+              {imageFile.name}
+            </p>
+          )}
+        </div>
 
         <div className="flex flex-col gap-1.5">
           <PasswordField

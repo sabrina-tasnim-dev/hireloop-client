@@ -55,6 +55,13 @@ export function Navbar() {
 
               {session?.user ? (
                 <div className="hidden items-center gap-3 md:flex">
+                  <Image
+                    src={session.user.image || "/images/avatar-placeholder.png"}
+                    alt=""
+                    width={32}
+                    height={32}
+                    className="size-8 shrink-0 rounded-full object-cover"
+                  />
                   <span className="max-w-40 truncate text-sm text-foreground/70">
                     Hi, {session.user.name}
                   </span>

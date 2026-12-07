@@ -11,10 +11,7 @@ export function SignUpPageClient() {
   async function handleSignUp(
     data: Record<string, string>
   ): Promise<string | void> {
-    const role =
-      data.role === "recruiter" || data.role === "admin"
-        ? data.role
-        : "seeker"
+    const role = data.role === "recruiter" ? "recruiter" : "seeker"
 
     const { error } = await authClient.signUp.email({
       name: data.name,
